@@ -39,6 +39,7 @@ public class SellerController {
         reqProduct.setCategory(categoryRepo.findByCategoryName(reqProduct.getCategory().getCategoryName()).get());
 
         reqProduct.setSeller(seller);
+        reqProduct.setProductId(null);
 
         Product saved = productRepo.saveAndFlush(reqProduct);
 

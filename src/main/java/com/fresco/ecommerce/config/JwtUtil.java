@@ -2,8 +2,10 @@ package com.fresco.ecommerce.config;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.nio.charset.StandardCharsets;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -13,21 +15,26 @@ import com.fresco.ecommerce.service.UserAuthService;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
+import javax.crypto.SecretKey;
 @Component
 public class JwtUtil {
 	
-	private String signedSecretKey = "secretKey";
+	private final SecretKey signingKey;
+
+	public JwtUtil(@Value("${jwt.secret}") String signedSecretKey) {
+		this.signingKey = Keys.hmacShaKeyFor(signedSecretKey.getBytes(StandardCharsets.UTF_8));
+	}
 	
 	@Autowired
 	private UserAuthService authService;
 	
 	public User getUser(final String token) {
-		Claims claims = Jwts
-				.parser()
-				.setSigningKey(signedSecretKey)
-				.parseClaimsJws(token)
-				.getBody();
+		Claims claims = Jwts.parser()
+				.verifyWith(signingKey)
+				.build()
+				.parseSignedClaims(token)
+				.getPayload();
 		
 		return authService.loadUserByUsername(claims.getSubject());
 
@@ -40,12 +47,14 @@ public class JwtUtil {
 				.setSubject(username)
 				.setIssuedAt(new Date())
 				.setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 30))
-				.signWith(SignatureAlgorithm.HS256, signedSecretKey)
+				.signWith(signingKey)
 				.compact();
 	}
 	public boolean validateToken(final String token) {
-		if(Jwts.parser().setSigningKey(signedSecretKey)
-				.parseClaimsJws(token).getBody().getExpiration()
+		if(Jwts.parser().verifyWith(signingKey)
+				.build()
+				.parseSignedClaims(token)
+				.getPayload().getExpiration()
 					.after(new Date()) && getUser(token)!=null) {
 			return true;
 		}

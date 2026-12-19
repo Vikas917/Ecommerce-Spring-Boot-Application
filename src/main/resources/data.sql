@@ -5,10 +5,10 @@ INSERT INTO category ("CATEGORY_NAME") VALUES ('Groceries');
 INSERT INTO category ("CATEGORY_NAME") VALUES ('Medicines');
 
 
-INSERT INTO user ("USERNAME", "PASSWORD") VALUES ('jack', 'pass_word');
-INSERT INTO user ("USERNAME", "PASSWORD") VALUES ('bob', 'pass_word');
-INSERT INTO user ("USERNAME", "PASSWORD") VALUES ('apple', 'pass_word');
-INSERT INTO user ("USERNAME", "PASSWORD") VALUES ('glaxo', 'pass_word');
+INSERT INTO app_user ("USERNAME", "PASSWORD") VALUES ('jack', 'pass_word');
+INSERT INTO app_user ("USERNAME", "PASSWORD") VALUES ('bob', 'pass_word');
+INSERT INTO app_user ("USERNAME", "PASSWORD") VALUES ('apple', 'pass_word');
+INSERT INTO app_user ("USERNAME", "PASSWORD") VALUES ('glaxo', 'pass_word');
 
 INSERT INTO cart ("TOTAL_AMOUNT", "USER_USER_ID" ) VALUES (20, 1);
 INSERT INTO cart ("TOTAL_AMOUNT", "USER_USER_ID") VALUES (0, 2);
